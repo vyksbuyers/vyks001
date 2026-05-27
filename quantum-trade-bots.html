@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Trade Bots — AI-Powered Crypto Investment Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030712;--bg2:#0a0f1e;--bg3:#0d1529;--bg4:#111827;
+  --surface:#0f172a;--surface2:#1e293b;--surface3:#243044;
+  --border:#1e293b;--border2:#2d3f5a;
+  --neon:#00d4ff;--neon2:#00ff88;--neon3:#7c3aed;
+  --neonFaint:rgba(0,212,255,0.08);--neon2Faint:rgba(0,255,136,0.08);
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --red:#ff4560;--amber:#fbbf24;--gold:#f59e0b;
+  --radius:12px;--radius2:8px;--radius3:20px;
+  --font:'DM Sans',sans-serif;--fontDisplay:'Orbitron',monospace;--fontMono:'JetBrains Mono',monospace;
+  --glow:0 0 20px rgba(0,212,255,0.3);--glow2:0 0 20px rgba(0,255,136,0.3);
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:var(--font);border:none;outline:none}
+input,select,textarea{font-family:var(--font);outline:none}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── Animations ── */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 10px rgba(0,212,255,0.2)}50%{box-shadow:0 0 30px rgba(0,212,255,0.6)}}
+@keyframes slide-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes count-up{from{opacity:0}to{opacity:1}}
+@keyframes border-spin{0%{--angle:0deg}100%{--angle:360deg}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── Layout ── */
+.app{min-height:100vh;display:flex;flex-direction:column}
+.page{flex:1;animation:fadeIn .3s ease}
+
+/* ── Grid BG ── */
+.grid-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.scan-line{
+  position:fixed;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,0.4),transparent);
+  animation:scan 6s linear infinite;z-index:1;pointer-events:none;
+}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(3,7,18,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:64px;
+}
+.nav-logo{
+  font-family:var(--fontDisplay);font-size:1.1rem;font-weight:700;
+  color:var(--neon);letter-spacing:2px;
+  display:flex;align-items:center;gap:10px;
+}
+.nav-logo-icon{
+  width:36px;height:36px;background:linear-gradient(135deg,var(--neon),var(--neon2));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;animation:glow-pulse 3s infinite;
+}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-link{
+  font-size:.85rem;font-weight:500;color:var(--text2);
+  transition:color .2s;letter-spacing:.5px;
+}
+.nav-link:hover{color:var(--neon)}
+.nav-btns{display:flex;gap:.75rem;align-items:center}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.65rem 1.5rem;border-radius:var(--radius2);font-size:.875rem;
+  font-weight:600;transition:all .2s;letter-spacing:.5px;white-space:nowrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--neon),#0099cc);color:#000;
+  box-shadow:0 0 20px rgba(0,212,255,0.3);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(0,212,255,0.5)}
+.btn-secondary{
+  background:transparent;color:var(--neon);
+  border:1px solid var(--neon);
+}
+.btn-secondary:hover{background:var(--neonFaint)}
+.btn-green{
+  background:linear-gradient(135deg,var(--neon2),#00aa55);color:#000;
+  box-shadow:0 0 20px rgba(0,255,136,0.3);
+}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(0,255,136,0.5)}
+.btn-danger{background:linear-gradient(135deg,#ff4560,#cc2244);color:#fff}
+.btn-sm{padding:.45rem 1rem;font-size:.8rem}
+.btn-lg{padding:.85rem 2rem;font-size:1rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none !important}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+
+/* ── Cards ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;
+}
+.card-glow{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:1.5rem;
+  box-shadow:0 0 0 1px transparent;
+  transition:border-color .3s,box-shadow .3s;
+  position:relative;overflow:hidden;
+}
+.card-glow:hover{border-color:rgba(0,212,255,0.4);box-shadow:var(--glow)}
+.card-glow::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,212,255,0.03),transparent);
+  pointer-events:none;
+}
+
+/* ── Ticker ── */
+.ticker-wrap{
+  background:var(--surface);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);overflow:hidden;
+  height:40px;display:flex;align-items:center;
+}
+.ticker-inner{
+  display:flex;gap:3rem;
+  animation:ticker 30s linear infinite;white-space:nowrap;
+}
+.ticker-item{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:var(--fontMono);font-size:.75rem;
+}
+.ticker-name{color:var(--text2);font-weight:500}
+.ticker-price{color:var(--text)}
+.ticker-up{color:var(--neon2)}
+.ticker-dn{color:var(--red)}
+
+/* ── Hero ── */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:120px 2rem 4rem;position:relative;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,212,255,0.08),transparent);
+}
+.hero-content{text-align:center;max-width:800px;animation:slide-up .8s ease}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);
+  color:var(--neon);padding:.4rem 1rem;border-radius:var(--radius3);
+  font-size:.8rem;font-weight:600;letter-spacing:1px;margin-bottom:1.5rem;
+}
+.hero-badge-dot{width:6px;height:6px;background:var(--neon2);border-radius:50%;animation:pulse 2s infinite}
+.hero-title{
+  font-family:var(--fontDisplay);font-size:clamp(2.5rem,6vw,4.5rem);
+  font-weight:900;line-height:1.1;margin-bottom:1.5rem;letter-spacing:-1px;
+}
+.hero-title span{
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:1.1rem;color:var(--text2);line-height:1.7;
+  max-width:600px;margin:0 auto 2.5rem;
+}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+/* ── Stats Bar ── */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--border);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.stat-item{
+  background:var(--surface);padding:1.5rem;text-align:center;
+}
+.stat-val{
+  font-family:var(--fontDisplay);font-size:1.8rem;font-weight:700;
+  color:var(--neon);margin-bottom:.25rem;
+}
+.stat-lbl{font-size:.8rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+
+/* ── Section ── */
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:3rem}
+.section-title{
+  font-family:var(--fontDisplay);font-size:clamp(1.8rem,3vw,2.5rem);
+  font-weight:700;margin-bottom:1rem;
+}
+.section-title span{color:var(--neon)}
+.section-sub{font-size:1rem;color:var(--text2);max-width:500px;margin:0 auto}
+
+/* ── Plans ── */
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+.plan-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:2rem;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.plan-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+}
+.plan-card:hover{transform:translateY(-4px);box-shadow:var(--glow);border-color:rgba(0,212,255,0.4)}
+.plan-card.featured{
+  border-color:rgba(0,255,136,0.4);
+  box-shadow:var(--glow2);
+}
+.plan-card.featured::before{background:linear-gradient(90deg,var(--neon2),var(--neon))}
+.plan-badge{
+  position:absolute;top:1rem;right:1rem;
+  background:linear-gradient(135deg,var(--neon2),#00aa55);
+  color:#000;font-size:.7rem;font-weight:700;
+  padding:.3rem .7rem;border-radius:var(--radius3);letter-spacing:1px;
+}
+.plan-name{
+  font-family:var(--fontDisplay);font-size:1.4rem;font-weight:700;
+  color:var(--neon);margin-bottom:.25rem;
+}
+.plan-desc{font-size:.8rem;color:var(--text3);margin-bottom:1.5rem}
+.plan-price{
+  font-family:var(--fontDisplay);font-size:2.5rem;font-weight:900;
+  color:var(--text);margin-bottom:.25rem;
+}
+.plan-price sup{font-size:1.2rem;color:var(--text2)}
+.plan-daily{font-size:.85rem;color:var(--neon2);font-weight:600;margin-bottom:1.5rem}
+.plan-features{list-style:none;margin-bottom:1.5rem}
+.plan-features li{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.5rem 0;font-size:.875rem;color:var(--text2);
+  border-bottom:1px solid var(--border);
+}
+.plan-features li:last-child{border:none}
+.check{color:var(--neon2);font-size:1rem}
+
+/* ── How it works ── */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem}
+.step-card{text-align:center;padding:2rem}
+.step-num{
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fontDisplay);font-size:1.4rem;font-weight:700;color:#000;
+  margin:0 auto 1.25rem;animation:float 3s ease-in-out infinite;
+}
+.step-num:nth-child(1){animation-delay:0s}
+.step-title{font-weight:600;margin-bottom:.5rem;font-size:1.05rem}
+.step-desc{font-size:.875rem;color:var(--text2);line-height:1.6}
+
+/* ── Testimonials ── */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.testi-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:1.75rem;
+}
+.testi-stars{color:var(--gold);margin-bottom:1rem;letter-spacing:2px;font-size:.9rem}
+.testi-text{color:var(--text2);font-size:.9rem;line-height:1.6;margin-bottom:1rem}
+.testi-author{display:flex;align-items:center;gap:.75rem}
+.testi-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.9rem;color:#000;flex-shrink:0;
+}
+.testi-name{font-weight:600;font-size:.875rem}
+.testi-loc{font-size:.75rem;color:var(--text3)}
+
+/* ── FAQ ── */
+.faq-list{max-width:700px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--border);overflow:hidden}
+.faq-q{
+  padding:1.25rem 0;display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;font-weight:500;font-size:.95rem;
+  transition:color .2s;
+}
+.faq-q:hover{color:var(--neon)}
+.faq-icon{
+  width:24px;height:24px;border:1px solid var(--border2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;color:var(--neon);transition:transform .3s;flex-shrink:0;
+}
+.faq-a{padding-bottom:1.25rem;font-size:.875rem;color:var(--text2);line-height:1.7}
+
+/* ── Footer ── */
+.footer{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:4rem 2rem 2rem;
+}
+.footer-grid{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:3rem;max-width:1200px;margin:0 auto;margin-bottom:3rem;
+}
+.footer-brand{font-family:var(--fontDisplay);font-size:1.1rem;font-weight:700;color:var(--neon);margin-bottom:1rem}
+.footer-desc{font-size:.875rem;color:var(--text2);line-height:1.6}
+.footer-title{font-weight:600;font-size:.9rem;margin-bottom:1rem;color:var(--text)}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.footer-links a{font-size:.85rem;color:var(--text2);transition:color .2s}
+.footer-links a:hover{color:var(--neon)}
+.footer-bottom{
+  max-width:1200px;margin:0 auto;
+  border-top:1px solid var(--border);padding-top:1.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.8rem;color:var(--text3);flex-wrap:wrap;gap:1rem;
+}
+.social-links{display:flex;gap:.75rem}
+.social-btn{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:var(--text2);transition:all .2s;
+}
+.social-btn:hover{color:var(--neon);border-color:var(--neon)}
+
+/* ── Auth ── */
+.auth-page{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:2rem;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(0,212,255,0.05),transparent);
+}
+.auth-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:2.5rem;width:100%;max-width:420px;
+  animation:slide-up .4s ease;
+}
+.auth-logo{
+  text-align:center;margin-bottom:2rem;
+  font-family:var(--fontDisplay);font-size:1.3rem;font-weight:700;color:var(--neon);
+}
+.auth-title{font-family:var(--fontDisplay);font-size:1.4rem;font-weight:700;margin-bottom:.5rem}
+.auth-sub{font-size:.875rem;color:var(--text2);margin-bottom:2rem}
+
+/* ── Forms ── */
+.form-group{margin-bottom:1.25rem}
+.form-label{font-size:.8rem;font-weight:600;color:var(--text2);display:block;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.5px}
+.form-input{
+  width:100%;padding:.75rem 1rem;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);border-radius:var(--radius2);font-size:.9rem;
+  transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,212,255,0.1)}
+.form-input::placeholder{color:var(--text3)}
+.form-select{
+  width:100%;padding:.75rem 1rem;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);border-radius:var(--radius2);font-size:.9rem;
+  appearance:none;cursor:pointer;
+}
+.form-select option{background:var(--bg3)}
+.form-error{font-size:.8rem;color:var(--red);margin-top:.35rem}
+.form-hint{font-size:.78rem;color:var(--text3);margin-top:.35rem}
+
+/* ── Dashboard Layout ── */
+.dash-layout{display:flex;min-height:100vh;padding-top:64px}
+.sidebar{
+  width:260px;background:var(--surface);border-right:1px solid var(--border);
+  padding:1.5rem 0;position:fixed;top:64px;left:0;bottom:0;
+  overflow-y:auto;z-index:50;
+  transition:transform .3s;
+}
+.sidebar-section{margin-bottom:1.5rem}
+.sidebar-label{
+  font-size:.7rem;color:var(--text3);font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:.5rem 1.5rem;
+}
+.sidebar-link{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.75rem 1.5rem;font-size:.875rem;color:var(--text2);
+  cursor:pointer;transition:all .2s;border-left:2px solid transparent;
+  background:none;border-right:none;border-top:none;border-bottom:none;
+  width:100%;text-align:left;
+}
+.sidebar-link:hover{color:var(--text);background:var(--surface2);border-left-color:rgba(0,212,255,0.3)}
+.sidebar-link.active{color:var(--neon);background:rgba(0,212,255,0.08);border-left-color:var(--neon)}
+.sidebar-icon{font-size:1rem;width:20px}
+.dash-main{margin-left:260px;flex:1;padding:2rem;background:var(--bg2)}
+.dash-header{margin-bottom:2rem}
+.dash-title{font-family:var(--fontDisplay);font-size:1.4rem;font-weight:700}
+.dash-sub{font-size:.875rem;color:var(--text2);margin-top:.25rem}
+
+/* ── Dashboard Cards ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.dash-stat{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:1.25rem;
+  position:relative;overflow:hidden;
+}
+.dash-stat::after{
+  content:'';position:absolute;top:0;right:0;
+  width:60px;height:60px;border-radius:50%;
+  background:var(--neonFaint);transform:translate(20px,-20px);
+}
+.dash-stat-icon{font-size:1.5rem;margin-bottom:.75rem}
+.dash-stat-val{font-family:var(--fontDisplay);font-size:1.6rem;font-weight:700;color:var(--neon);margin-bottom:.25rem}
+.dash-stat-val.green{color:var(--neon2)}
+.dash-stat-val.amber{color:var(--amber)}
+.dash-stat-lbl{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.dash-stat-change{
+  font-size:.75rem;font-weight:600;
+  margin-top:.25rem;display:flex;align-items:center;gap:.25rem;
+}
+.dash-stat-change.up{color:var(--neon2)}
+.dash-stat-change.dn{color:var(--red)}
+
+/* ── Tables ── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+.table{width:100%;border-collapse:collapse;font-size:.85rem}
+.table th{
+  background:var(--surface2);padding:.75rem 1rem;
+  text-align:left;font-size:.75rem;font-weight:600;
+  color:var(--text3);text-transform:uppercase;letter-spacing:.5px;
+  white-space:nowrap;
+}
+.table td{
+  padding:.875rem 1rem;border-top:1px solid var(--border);
+  color:var(--text2);vertical-align:middle;white-space:nowrap;
+}
+.table tr:hover td{background:var(--surface2)}
+
+/* ── Badges ── */
+.badge{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.3rem .7rem;border-radius:var(--radius3);
+  font-size:.72rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
+}
+.badge-green{background:rgba(0,255,136,0.1);color:var(--neon2);border:1px solid rgba(0,255,136,0.2)}
+.badge-blue{background:rgba(0,212,255,0.1);color:var(--neon);border:1px solid rgba(0,212,255,0.2)}
+.badge-amber{background:rgba(251,191,36,0.1);color:var(--amber);border:1px solid rgba(251,191,36,0.2)}
+.badge-red{background:rgba(255,69,96,0.1);color:var(--red);border:1px solid rgba(255,69,96,0.2)}
+.badge-gray{background:var(--surface2);color:var(--text3);border:1px solid var(--border2)}
+
+/* ── Progress ── */
+.progress{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin:.5rem 0}
+.progress-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--neon),var(--neon2));transition:width .5s}
+
+/* ── Chart wrapper ── */
+.chart-wrap{position:relative;height:280px}
+
+/* ── Countdown ── */
+.countdown{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.countdown-item{
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius2);padding:.75rem 1rem;text-align:center;min-width:70px;
+}
+.countdown-val{font-family:var(--fontDisplay);font-size:1.8rem;font-weight:700;color:var(--neon)}
+.countdown-lbl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:.25rem}
+
+/* ── Referral ── */
+.ref-link-box{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius2);padding:.75rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  font-family:var(--fontMono);font-size:.8rem;color:var(--text2);
+  word-break:break-all;
+}
+
+/* ── Notification ── */
+.notif{
+  position:fixed;bottom:2rem;right:2rem;z-index:999;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:1rem 1.5rem;
+  max-width:320px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  animation:slide-up .3s ease;
+  display:flex;align-items:flex-start;gap:.75rem;
+}
+.notif-icon{font-size:1.2rem;margin-top:2px}
+.notif-title{font-weight:600;font-size:.875rem;margin-bottom:.25rem}
+.notif-msg{font-size:.8rem;color:var(--text2)}
+
+/* ── Modal ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(4px);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:1rem;
+  animation:fadeIn .2s ease;
+}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:2rem;width:100%;max-width:500px;
+  max-height:90vh;overflow-y:auto;
+  animation:slide-up .3s ease;
+}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.modal-title{font-family:var(--fontDisplay);font-size:1.2rem;font-weight:700}
+.modal-close{
+  width:32px;height:32px;background:var(--surface2);border-radius:var(--radius2);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text2);font-size:1.2rem;transition:all .2s;
+  border:1px solid var(--border2);cursor:pointer;
+}
+.modal-close:hover{color:var(--text);background:var(--surface3)}
+
+/* ── Admin ── */
+.admin-metric{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:1.5rem;
+  border-left:3px solid var(--neon);
+}
+.admin-metric.green{border-left-color:var(--neon2)}
+.admin-metric.amber{border-left-color:var(--amber)}
+.admin-metric.red{border-left-color:var(--red)}
+.admin-metric-val{font-family:var(--fontDisplay);font-size:1.8rem;font-weight:700;margin:.5rem 0}
+.admin-metric-lbl{font-size:.8rem;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+
+/* ── KYC ── */
+.kyc-step{
+  display:flex;align-items:flex-start;gap:1rem;padding:1.25rem;
+  background:var(--surface2);border-radius:var(--radius2);margin-bottom:1rem;
+  border:1px solid var(--border);
+}
+.kyc-num{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:700;color:#000;flex-shrink:0;
+}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:.5rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto}
+.tab{
+  padding:.65rem 1.25rem;font-size:.875rem;font-weight:500;
+  color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;background:none;
+  border-top:none;border-left:none;border-right:none;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--neon);border-bottom-color:var(--neon)}
+
+/* ── Live chart animation ── */
+@keyframes chart-move{0%{transform:translateX(0)}100%{transform:translateX(-20px)}}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+  .sidebar{transform:translateX(-100%);width:240px}
+  .sidebar.open{transform:translateX(0)}
+  .dash-main{margin-left:0;padding:1rem}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-title{font-size:2rem}
+  .section{padding:3rem 1rem}
+  .mobile-menu-btn{display:block}
+}
+@media(min-width:769px){.mobile-menu-btn{display:none}}
+
+.mobile-menu-btn{
+  background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer;
+}
+
+/* ── Upload area ── */
+.upload-area{
+  border:2px dashed var(--border2);border-radius:var(--radius);
+  padding:2rem;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--bg3);
+}
+.upload-area:hover{border-color:var(--neon);background:var(--neonFaint)}
+.upload-icon{font-size:2rem;margin-bottom:.75rem;color:var(--text3)}
+
+/* ── Loader ── */
+.loader{
+  width:40px;height:40px;border:3px solid var(--border2);
+  border-top-color:var(--neon);border-radius:50%;
+  animation:spin 1s linear infinite;margin:2rem auto;
+}
+
+/* ── Alert ── */
+.alert{
+  padding:1rem 1.25rem;border-radius:var(--radius2);
+  font-size:.875rem;display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1rem;
+}
+.alert-info{background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);color:var(--neon)}
+.alert-success{background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);color:var(--neon2)}
+.alert-warn{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);color:var(--amber)}
+.alert-danger{background:rgba(255,69,96,0.08);border:1px solid rgba(255,69,96,0.2);color:var(--red)}
+
+/* ── Two column ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState,useEffect,useRef,useCallback}=React;
+const e=React.createElement;
+
+// ── Global State / DB Simulation ──
+const DB={
+  users:[
+    {id:'admin',email:'admin@qtb.com',password:'admin123',name:'Admin',role:'admin',verified:true,status:'active',
+     balance:0,totalDeposited:0,totalEarned:0,referralCode:'ADMIN',referredBy:null,
+     referralEarnings:0,activePlan:null,planStart:null,createdAt:'2025-01-01'},
+    {id:'u1',email:'demo@qtb.com',password:'demo123',name:'Alex Johnson',role:'user',verified:true,status:'active',
+     balance:2340,totalDeposited:800,totalEarned:2340,referralCode:'ALEX7K',referredBy:null,
+     referralEarnings:150,activePlan:'BOT C',planStart:'2025-05-01',createdAt:'2025-05-01'},
+  ],
+  deposits:[
+    {id:'d1',userId:'u1',plan:'BOT C',amount:800,method:'Bitcoin',status:'approved',date:'2025-05-01',proof:'uploaded'},
+    {id:'d2',userId:'u1',plan:'BOT A',amount:200,method:'USDT',status:'approved',date:'2025-04-01',proof:'uploaded'},
+  ],
+  withdrawals:[
+    {id:'w1',userId:'u1',amount:500,method:'Bitcoin',address:'bc1qxy2k....',status:'approved',date:'2025-05-15'},
+    {id:'w2',userId:'u1',amount:200,method:'USDT TRC20',address:'TXyz123...',status:'pending',date:'2025-05-25'},
+  ],
+  announcements:[
+    {id:'a1',title:'New Bot D Launched!',msg:'We have launched our most powerful trading bot with 10% daily returns. Invest now!',date:'2025-05-20',type:'info'},
+    {id:'a2',title:'Maintenance Notice',msg:'Scheduled maintenance on May 30th from 2-4 AM UTC. No deposits/withdrawals during this time.',date:'2025-05-18',type:'warn'},
+  ],
+  referrals:[
+    {referrerId:'u1',newUserId:'u3',amount:30,date:'2025-05-10'},
+    {referrerId:'u1',newUserId:'u4',amount:20,date:'2025-05-12'},
+  ],
+};
+
+const PLANS=[
+  {id:'BOT A',name:'BOT A',invest:200,daily:30,days:60,total:1800,color:'#00d4ff',icon:'🤖'},
+  {id:'BOT B',name:'BOT B',invest:500,daily:50,days:60,total:3000,color:'#00ff88',icon:'⚡',featured:true},
+  {id:'BOT C',name:'BOT C',invest:800,daily:70,days:60,total:4200,color:'#7c3aed',icon:'🚀'},
+  {id:'BOT D',name:'BOT D',invest:1000,daily:100,days:60,total:6000,color:'#f59e0b',icon:'💎'},
+];
+
+const CRYPTO_PRICES=[
+  {name:'BTC',price:'$67,420',change:'+2.34%',up:true},
+  {name:'ETH',price:'$3,524',change:'+1.87%',up:true},
+  {name:'USDT',price:'$1.00',change:'0.00%',up:true},
+  {name:'BNB',price:'$596',change:'-0.42%',up:false},
+  {name:'SOL',price:'$176',change:'+5.12%',up:true},
+  {name:'XRP',price:'$0.58',change:'+0.89%',up:true},
+  {name:'ADA',price:'$0.46',change:'-1.23%',up:false},
+  {name:'DOGE',price:'$0.162',change:'+3.45%',up:true},
+];
+
+// ── App State ──
+let APP_STATE={currentUser:null};
+
+// ── Notifications ──
+let notifCallback=null;
+const notify=(title,msg,type='info')=>{notifCallback&&notifCallback({title,msg,type,id:Date.now()})};
+
+// ─────────────────────────────────────────────
+// Components
+// ─────────────────────────────────────────────
+
+function Notification({notifs,setNotifs}){
+  useEffect(()=>{
+    notifCallback=(n)=>{
+      setNotifs(p=>[...p,n]);
+      setTimeout(()=>setNotifs(p=>p.filter(x=>x.id!==n.id)),4000);
+    };
+  },[]);
+  return e('div',{style:{position:'fixed',bottom:'2rem',right:'2rem',zIndex:999,display:'flex',flexDirection:'column',gap:'.5rem'}},
+    ...notifs.map(n=>e('div',{key:n.id,className:'notif'},
+      e('span',{className:'notif-icon'},n.type==='success'?'✅':n.type==='error'?'❌':n.type==='warn'?'⚠️':'ℹ️'),
+      e('div',null,
+        e('div',{className:'notif-title'},n.title),
+        e('div',{className:'notif-msg'},n.msg)
+      )
+    ))
+  );
+}
+
+// ── Ticker ──
+function Ticker(){
+  const items=[...CRYPTO_PRICES,...CRYPTO_PRICES];
+  return e('div',{className:'ticker-wrap'},
+    e('div',{className:'ticker-inner'},
+      ...items.map((c,i)=>e('div',{key:i,className:'ticker-item'},
+        e('span',{className:'ticker-name'},c.name),
+        e('span',{className:'ticker-price'},c.price),
+        e('span',{className:c.up?'ticker-up':'ticker-dn'},c.change),
+      ))
+    )
+  );
+}
+
+// ── Nav ──
+function Nav({page,setPage,currentUser,onLogout}){
+  const [menuOpen,setMenuOpen]=useState(false);
+  return e('nav',{className:'nav'},
+    e('div',{className:'nav-logo',style:{cursor:'pointer'},onClick:()=>setPage('home')},
+      e('div',{className:'nav-logo-icon'},'⚡'),
+      'QUANTUM TRADE BOTS'
+    ),
+    e('div',{className:'nav-links'},
+      !currentUser&&e(React.Fragment,null,
+        e('a',{className:'nav-link',onClick:()=>setPage('home'),style:{cursor:'pointer'}},'Home'),
+        e('a',{className:'nav-link',style:{cursor:'pointer'},onClick:()=>{setPage('home');setTimeout(()=>{const el=document.getElementById('plans');if(el)el.scrollIntoView({behavior:'smooth'})},100)}},'Plans'),
+        e('a',{className:'nav-link',style:{cursor:'pointer'}},'About'),
+        e('a',{className:'nav-link',style:{cursor:'pointer'}},'Support'),
+      ),
+      currentUser&&e(React.Fragment,null,
+        e('a',{className:'nav-link',onClick:()=>setPage(currentUser.role==='admin'?'admin':'dashboard'),style:{cursor:'pointer'}},currentUser.role==='admin'?'Admin Panel':'Dashboard'),
+      )
+    ),
+    e('div',{className:'nav-btns'},
+      !currentUser&&e(React.Fragment,null,
+        e('button',{className:'btn btn-secondary btn-sm',onClick:()=>setPage('login')},'Login'),
+        e('button',{className:'btn btn-primary btn-sm',onClick:()=>setPage('register')},'Get Started'),
+      ),
+      currentUser&&e(React.Fragment,null,
+        e('div',{style:{display:'flex',alignItems:'center',gap:'1rem'}},
+          e('span',{style:{fontSize:'.8rem',color:'var(--text2)'}},`Hi, ${currentUser.name.split(' ')[0]}`),
+          e('button',{className:'btn btn-ghost btn-sm',onClick:onLogout},'Logout'),
+        )
+      )
+    )
+  );
+}
+
+// ── FAQ Item ──
+function FaqItem({q,a}){
+  const [open,setOpen]=useState(false);
+  return e('div',{className:'faq-item'},
+    e('div',{className:'faq-q',onClick:()=>setOpen(!open)},
+      q,
+      e('div',{className:'faq-icon',style:{transform:open?'rotate(45deg)':'none'}},'＋')
+    ),
+    open&&e('div',{className:'faq-a'},a)
+  );
+}
+
+// ── Hero Section ──
+function Hero({setPage,currentUser}){
+  const [counter,setCounter]=useState({users:12847,traded:4820000,profit:2130000});
+  useEffect(()=>{
+    const t=setInterval(()=>{
+      setCounter(p=>({
+        users:p.users+Math.floor(Math.random()*3),
+        traded:p.traded+Math.floor(Math.random()*500),
+        profit:p.profit+Math.floor(Math.random()*200),
+      }));
+    },2000);
+    return()=>clearInterval(t);
+  },[]);
+  return e(React.Fragment,null,
+    e('div',{className:'hero'},
+      e('div',{className:'hero-content'},
+        e('div',{className:'hero-badge'},
+          e('div',{className:'hero-badge-dot'}),
+          'LIVE TRADING • AI-POWERED BOTS'
+        ),
+        e('h1',{className:'hero-title'},
+          'Trade Smarter with ',e('span',null,'Quantum Bots')
+        ),
+        e('p',{className:'hero-sub'},
+          'Automated crypto trading bots generating consistent daily returns. Set it up once, earn every day. Trusted by thousands of investors worldwide.'
+        ),
+        e('div',{className:'hero-btns'},
+          e('button',{className:'btn btn-primary btn-lg',onClick:()=>setPage(currentUser?'dashboard':'register')},
+            currentUser?'Go to Dashboard':'Start Earning Now'
+          ),
+          e('button',{className:'btn btn-secondary btn-lg',onClick:()=>{const el=document.getElementById('plans');if(el)el.scrollIntoView({behavior:'smooth'})}},
+            'View Plans'
+          ),
+        ),
+        e('div',{style:{marginTop:'3rem',display:'flex',gap:'2rem',justifyContent:'center',flexWrap:'wrap'}},
+          e('div',{style:{textAlign:'center'}},
+            e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.6rem',fontWeight:700,color:'var(--neon)'}},`${counter.users.toLocaleString()}+`),
+            e('div',{style:{fontSize:'.75rem',color:'var(--text3)',textTransform:'uppercase',letterSpacing:'1px'}},'Active Users')
+          ),
+          e('div',{style:{textAlign:'center'}},
+            e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.6rem',fontWeight:700,color:'var(--neon2)'}},`$${(counter.traded/1000000).toFixed(2)}M+`),
+            e('div',{style:{fontSize:'.75rem',color:'var(--text3)',textTransform:'uppercase',letterSpacing:'1px'}},'Total Traded')
+          ),
+          e('div',{style:{textAlign:'center'}},
+            e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.6rem',fontWeight:700,color:'var(--amber)'}},`$${(counter.profit/1000000).toFixed(2)}M+`),
+            e('div',{style:{fontSize:'.75rem',color:'var(--text3)',textTransform:'uppercase',letterSpacing:'1px'}},'Profits Paid')
+          ),
+        )
+      )
+    ),
+    e(Ticker,null)
+  );
+}
+
+// ── Plans Section ──
+function PlansSection({setPage,currentUser}){
+  return e('div',{id:'plans',className:'section'},
+    e('div',{className:'section-header'},
+      e('h2',{className:'section-title'},'Investment ',e('span',null,'Plans')),
+      e('p',{className:'section-sub'},'Choose your bot and start earning daily automated returns from our AI trading algorithms')
+    ),
+    e('div',{className:'plans-grid'},
+      ...PLANS.map(p=>e('div',{key:p.id,className:`plan-card${p.featured?' featured':''}`},
+        p.featured&&e('div',{className:'plan-badge'},'MOST POPULAR'),
+        e('div',{className:'plan-name'},p.icon+' '+p.name),
+        e('div',{className:'plan-desc'},'AI-Powered Automated Trading Bot'),
+        e('div',{className:'plan-price'},e('sup',null,'$'),p.invest.toLocaleString()),
+        e('div',{className:'plan-daily'},`+$${p.daily}/day for ${p.days} days`),
+        e('ul',{className:'plan-features'},
+          e('li',null,e('span',{className:'check'},'✓'),`Daily Return: $${p.daily}`),
+          e('li',null,e('span',{className:'check'},'✓'),`Duration: ${p.days} Days`),
+          e('li',null,e('span',{className:'check'},'✓'),`Total Profit: $${p.total.toLocaleString()}`),
+          e('li',null,e('span',{className:'check'},'✓'),'24/7 Auto Trading'),
+          e('li',null,e('span',{className:'check'},'✓'),'Referral Bonus'),
+          e('li',null,e('span',{className:'check'},'✓'),'Daily Withdrawals'),
+        ),
+        e('button',{
+          className:`btn btn-lg ${p.featured?'btn-green':'btn-primary'}`,
+          style:{width:'100%'},
+          onClick:()=>setPage(currentUser?'deposit':'register')
+        },'Invest Now'),
+        e('div',{style:{textAlign:'center',marginTop:'.75rem',fontSize:'.75rem',color:'var(--text3)'}},
+          `ROI: ${((p.total/p.invest)*100).toFixed(0)}%`
+        )
+      ))
+    )
+  );
+}
+
+// ── Landing Page ──
+function HomePage({setPage,currentUser}){
+  return e('div',{className:'page'},
+    e('div',{className:'grid-bg'}),
+    e('div',{className:'scan-line'}),
+    e(Hero,{setPage,currentUser}),
+    e(PlansSection,{setPage,currentUser}),
+
+    // How it works
+    e('div',{style:{background:'var(--surface)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)'}},
+      e('div',{className:'section'},
+        e('div',{className:'section-header'},
+          e('h2',{className:'section-title'},'How It ',e('span',null,'Works')),
+          e('p',{className:'section-sub'},'Get started in minutes with our simple 4-step process')
+        ),
+        e('div',{className:'steps-grid'},
+          [{n:1,t:'Create Account',d:'Register with your email and secure your account with 2FA verification.'},{n:2,t:'Deposit Funds',d:'Send Bitcoin, USDT, ETH or M-Pesa. Upload proof for instant approval.'},{n:3,t:'Choose Your Bot',d:'Select a trading bot package that matches your investment goals.'},{n:4,t:'Earn Daily',d:'Watch your bot trade 24/7 and collect your daily profits automatically.'}]
+          .map(s=>e('div',{key:s.n,className:'step-card'},
+            e('div',{className:'step-num',style:{animationDelay:`${s.n*0.3}s`}},s.n),
+            e('h3',{className:'step-title'},s.t),
+            e('p',{className:'step-desc'},s.d)
+          ))
+        )
+      )
+    ),
+
+    // Testimonials
+    e('div',{className:'section'},
+      e('div',{className:'section-header'},
+        e('h2',{className:'section-title'},'What Investors ',e('span',null,'Say')),
+      ),
+      e('div',{className:'testi-grid'},
+        [
+          {name:'Samuel K.',loc:'Nairobi, Kenya',stars:'★★★★★',txt:'I started with BOT B and was earning $50/day. After 60 days I reinvested. This platform is legitimate and pays on time every time.'},
+          {name:'Maria S.',loc:'Lagos, Nigeria',stars:'★★★★★',txt:'Skeptical at first but after seeing my first withdrawal go through in 24 hours I invested in BOT D. Best financial decision I have made.'},
+          {name:'James O.',loc:'Accra, Ghana',stars:'★★★★★',txt:'The referral system is amazing. I referred 3 friends and earned $300 in commissions alone. My bots are running and life is good.'},
+          {name:'Fatima A.',loc:'Cairo, Egypt',stars:'★★★★★',txt:'Customer support is outstanding. Had a deposit issue and it was resolved within 2 hours. Professional team and consistent daily earnings.'},
+          {name:'David M.',loc:'Johannesburg, SA',stars:'★★★★★',txt:'Been with QTB for 4 months now. Have cycled through 3 bot packages. Profits are always on time. Very happy investor.'},
+          {name:'Linda T.',loc:'Dar es Salaam, TZ',stars:'★★★★★',txt:'The M-Pesa integration makes it so easy to deposit and withdraw. Perfect for African investors. Highly recommended!'},
+        ].map((t,i)=>e('div',{key:i,className:'testi-card'},
+          e('div',{className:'testi-stars'},t.stars),
+          e('p',{className:'testi-text'},`"${t.txt}"`),
+          e('div',{className:'testi-author'},
+            e('div',{className:'testi-avatar',style:{background:`hsl(${i*60},70%,40%)`}},t.name[0]),
+            e('div',null,
+              e('div',{className:'testi-name'},t.name),
+              e('div',{className:'testi-loc'},t.loc),
+            )
+          )
+        ))
+      )
+    ),
+
+    // FAQ
+    e('div',{style:{background:'var(--surface)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)'}},
+      e('div',{className:'section'},
+        e('div',{className:'section-header'},
+          e('h2',{className:'section-title'},'Frequently Asked ',e('span',null,'Questions'))
+        ),
+        e('div',{className:'faq-list'},
+          [
+            {q:'Is Quantum Trade Bots safe to invest in?',a:'Yes. We use military-grade SSL encryption, cold wallet storage for funds, and strict KYC verification. Your investment is protected by our advanced security protocols.'},
+            {q:'When do I receive my daily earnings?',a:'Daily earnings are credited to your account balance every 24 hours starting from the day your deposit is approved by our admin team (usually within 1-2 hours).'},
+            {q:'What is the minimum withdrawal amount?',a:'The minimum withdrawal amount is $50. Withdrawals are processed within 24-48 hours after admin approval and sent directly to your crypto wallet or M-Pesa.'},
+            {q:'How does the referral program work?',a:'Each user gets a unique referral link. When someone registers and makes their first deposit using your link, you earn a 10% commission on their investment amount, credited instantly.'},
+            {q:'What payment methods are accepted?',a:'We accept Bitcoin (BTC), USDT (TRC20), Ethereum (ETH), and M-Pesa. After sending payment, you upload the transaction proof and our team approves within 1-2 hours.'},
+            {q:'Can I invest in multiple bots simultaneously?',a:'Currently each account can have one active bot at a time. Once your current bot cycle completes (60 days), you can reinvest in any plan or upgrade to a higher tier.'},
+          ].map((f,i)=>e(FaqItem,{key:i,...f}))
+        )
+      )
+    ),
+
+    // Footer
+    e('footer',{className:'footer'},
+      e('div',{className:'footer-grid'},
+        e('div',null,
+          e('div',{className:'footer-brand'},'⚡ QUANTUM TRADE BOTS'),
+          e('p',{className:'footer-desc'},'AI-powered cryptocurrency trading bots generating consistent daily returns for investors worldwide since 2022. Trusted by 12,000+ users.'),
+          e('div',{className:'social-links',style:{marginTop:'1.25rem'}},
+            ...['𝕏','in','t.me','f'].map((s,i)=>e('a',{key:i,className:'social-btn',href:'#'},s))
+          )
+        ),
+        e('div',null,
+          e('div',{className:'footer-title'},'Platform'),
+          e('ul',{className:'footer-links'},
+            ...['Investment Plans','How It Works','Referral Program','Security','KYC Policy'].map((l,i)=>e('li',{key:i},e('a',{href:'#'},l)))
+          )
+        ),
+        e('div',null,
+          e('div',{className:'footer-title'},'Company'),
+          e('ul',{className:'footer-links'},
+            ...['About Us','Blog','Press','Careers','Partners'].map((l,i)=>e('li',{key:i},e('a',{href:'#'},l)))
+          )
+        ),
+        e('div',null,
+          e('div',{className:'footer-title'},'Support'),
+          e('ul',{className:'footer-links'},
+            ...['Help Center','Live Chat','Contact Us','Terms of Service','Privacy Policy'].map((l,i)=>e('li',{key:i},e('a',{href:'#'},l)))
+          )
+        ),
+      ),
+      e('div',{className:'footer-bottom'},
+        e('span',null,'© 2025 Quantum Trade Bots. All rights reserved.'),
+        e('span',null,'⚠️ Trading involves risk. Only invest what you can afford to lose.')
+      )
+    )
+  );
+}
+
+// ── Login Page ──
+function LoginPage({setPage,onLogin}){
+  const [form,setForm]=useState({email:'',password:''});
+  const [err,setErr]=useState('');
+  const [loading,setLoading]=useState(false);
+  const submit=()=>{
+    setErr('');setLoading(true);
+    setTimeout(()=>{
+      const u=DB.users.find(u=>u.email===form.email&&u.password===form.password);
+      if(u){
+        if(u.status==='suspended'){setErr('Account suspended. Contact support.');setLoading(false);return;}
+        onLogin(u);
+        notify('Welcome back!',`Logged in as ${u.name}`,'success');
+        setPage(u.role==='admin'?'admin':'dashboard');
+      } else {setErr('Invalid email or password.');setLoading(false);}
+    },800);
+  };
+  return e('div',{className:'auth-page'},
+    e('div',{className:'grid-bg'}),
+    e('div',{className:'auth-card'},
+      e('div',{className:'auth-logo'},'⚡ QUANTUM TRADE BOTS'),
+      e('h2',{className:'auth-title'},'Welcome Back'),
+      e('p',{className:'auth-sub'},'Login to access your trading dashboard'),
+      e('div',{className:'alert alert-info',style:{marginBottom:'1.5rem'}},
+        e('span',null,'💡'),
+        e('div',null,e('strong',null,'Demo: '),'demo@qtb.com / demo123 | admin@qtb.com / admin123')
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Email Address'),
+        e('input',{className:'form-input',type:'email',placeholder:'you@example.com',
+          value:form.email,onChange:ev=>setForm({...form,email:ev.target.value})})
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Password'),
+        e('input',{className:'form-input',type:'password',placeholder:'••••••••',
+          value:form.password,onChange:ev=>setForm({...form,password:ev.target.value}),
+          onKeyDown:ev=>ev.key==='Enter'&&submit()})
+      ),
+      err&&e('div',{className:'alert alert-danger'},e('span',null,'❌'),err),
+      e('button',{className:'btn btn-primary btn-lg',style:{width:'100%',marginBottom:'1rem'},
+        onClick:submit,disabled:loading},loading?'Logging in...':'Login to Dashboard'),
+      e('div',{style:{textAlign:'center',fontSize:'.85rem',color:'var(--text2)'}},
+        "Don't have an account? ",
+        e('a',{style:{color:'var(--neon)',cursor:'pointer'},onClick:()=>setPage('register')},'Register')
+      ),
+      e('div',{style:{textAlign:'center',fontSize:'.85rem',color:'var(--text3)',marginTop:'.5rem'}},
+        e('a',{style:{cursor:'pointer'},onClick:()=>notify('Password Reset','Check your email for reset instructions','info')},'Forgot password?')
+      )
+    )
+  );
+}
+
+// ── Register Page ──
+function RegisterPage({setPage,onLogin}){
+  const [form,setForm]=useState({name:'',email:'',password:'',confirm:'',ref:''});
+  const [err,setErr]=useState('');
+  const [loading,setLoading]=useState(false);
+  const submit=()=>{
+    setErr('');
+    if(!form.name||!form.email||!form.password){setErr('All fields are required.');return;}
+    if(form.password!==form.confirm){setErr('Passwords do not match.');return;}
+    if(form.password.length<6){setErr('Password must be at least 6 characters.');return;}
+    if(DB.users.find(u=>u.email===form.email)){setErr('Email already registered.');return;}
+    setLoading(true);
+    setTimeout(()=>{
+      const code=(form.name.split(' ')[0]+Math.random().toString(36).substr(2,4)).toUpperCase();
+      const newUser={
+        id:'u'+Date.now(),email:form.email,password:form.password,
+        name:form.name,role:'user',verified:false,status:'active',
+        balance:0,totalDeposited:0,totalEarned:0,
+        referralCode:code,referredBy:form.ref||null,
+        referralEarnings:0,activePlan:null,planStart:null,
+        createdAt:new Date().toISOString().split('T')[0]
+      };
+      DB.users.push(newUser);
+      onLogin(newUser);
+      notify('Account Created!','Welcome to Quantum Trade Bots. Please verify your email.','success');
+      setPage('dashboard');
+    },1000);
+  };
+  return e('div',{className:'auth-page'},
+    e('div',{className:'grid-bg'}),
+    e('div',{className:'auth-card',style:{maxWidth:'460px'}},
+      e('div',{className:'auth-logo'},'⚡ QUANTUM TRADE BOTS'),
+      e('h2',{className:'auth-title'},'Create Account'),
+      e('p',{className:'auth-sub'},'Join thousands of investors earning daily with our bots'),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Full Name'),
+        e('input',{className:'form-input',placeholder:'John Doe',value:form.name,onChange:ev=>setForm({...form,name:ev.target.value})})
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Email Address'),
+        e('input',{className:'form-input',type:'email',placeholder:'you@example.com',value:form.email,onChange:ev=>setForm({...form,email:ev.target.value})})
+      ),
+      e('div',{className:'two-col'},
+        e('div',{className:'form-group'},
+          e('label',{className:'form-label'},'Password'),
+          e('input',{className:'form-input',type:'password',placeholder:'Min 6 chars',value:form.password,onChange:ev=>setForm({...form,password:ev.target.value})})
+        ),
+        e('div',{className:'form-group'},
+          e('label',{className:'form-label'},'Confirm'),
+          e('input',{className:'form-input',type:'password',placeholder:'Repeat',value:form.confirm,onChange:ev=>setForm({...form,confirm:ev.target.value})})
+        )
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Referral Code (Optional)'),
+        e('input',{className:'form-input',placeholder:'e.g. ALEX7K',value:form.ref,onChange:ev=>setForm({...form,ref:ev.target.value})})
+      ),
+      err&&e('div',{className:'alert alert-danger'},e('span',null,'❌'),err),
+      e('button',{className:'btn btn-green btn-lg',style:{width:'100%',marginBottom:'1rem'},onClick:submit,disabled:loading},
+        loading?'Creating account...':'Create Free Account'
+      ),
+      e('div',{style:{textAlign:'center',fontSize:'.85rem',color:'var(--text2)'}},
+        'Already have an account? ',
+        e('a',{style:{color:'var(--neon)',cursor:'pointer'},onClick:()=>setPage('login')},'Login')
+      ),
+      e('div',{style:{textAlign:'center',fontSize:'.75rem',color:'var(--text3)',marginTop:'.75rem',lineHeight:1.5}},
+        'By registering, you agree to our Terms of Service and Privacy Policy. Trading involves risk.'
+      )
+    )
+  );
+}
+
+// ── Earnings Chart ──
+function EarningsChart(){
+  const canvasRef=useRef(null);
+  const chartRef=useRef(null);
+  useEffect(()=>{
+    if(!canvasRef.current)return;
+    if(chartRef.current)chartRef.current.destroy();
+    const days=Array.from({length:30},(_,i)=>`Day ${i+1}`);
+    const earnings=Array.from({length:30},(_,i)=>70*(i+1)+Math.floor(Math.random()*100-50));
+    chartRef.current=new Chart(canvasRef.current,{
+      type:'line',
+      data:{
+        labels:days,
+        datasets:[{
+          label:'Daily Earnings',
+          data:earnings,
+          borderColor:'#00d4ff',
+          backgroundColor:'rgba(0,212,255,0.08)',
+          tension:.4,fill:true,pointRadius:0,borderWidth:2,
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{display:false},
+          y:{
+            grid:{color:'rgba(255,255,255,0.04)'},
+            ticks:{color:'#64748b',font:{size:10},callback:v=>'$'+v},
+          }
+        }
+      }
+    });
+    return()=>chartRef.current&&chartRef.current.destroy();
+  },[]);
+  return e('div',{className:'chart-wrap'},e('canvas',{ref:canvasRef,role:'img','aria-label':'Daily earnings line chart'},'Earnings data'));
+}
+
+// ── Countdown Component ──
+function Countdown({startDate,days}){
+  const [time,setTime]=useState({d:0,h:0,m:0,s:0});
+  useEffect(()=>{
+    const end=new Date(startDate);end.setDate(end.getDate()+days);
+    const tick=()=>{
+      const now=new Date();const diff=end-now;
+      if(diff<=0){setTime({d:0,h:0,m:0,s:0});return;}
+      setTime({
+        d:Math.floor(diff/86400000),
+        h:Math.floor((diff%86400000)/3600000),
+        m:Math.floor((diff%3600000)/60000),
+        s:Math.floor((diff%60000)/1000),
+      });
+    };
+    tick();const t=setInterval(tick,1000);return()=>clearInterval(t);
+  },[startDate,days]);
+  return e('div',{className:'countdown'},
+    ...Object.entries({Days:time.d,Hours:time.h,Min:time.m,Sec:time.s}).map(([l,v])=>
+      e('div',{key:l,className:'countdown-item'},
+        e('div',{className:'countdown-val'},String(v).padStart(2,'0')),
+        e('div',{className:'countdown-lbl'},l)
+      )
+    )
+  );
+}
+
+// ── User Dashboard ──
+function Dashboard({currentUser,setPage}){
+  const [activeTab,setActiveTab]=useState('overview');
+  const [sidebarOpen,setSidebarOpen]=useState(false);
+  const userDeposits=DB.deposits.filter(d=>d.userId===currentUser.id);
+  const userWithdrawals=DB.withdrawals.filter(w=>w.userId===currentUser.id);
+  const plan=PLANS.find(p=>p.id===currentUser.activePlan)||null;
+  const daysPassed=currentUser.planStart?Math.floor((new Date()-new Date(currentUser.planStart))/(1000*60*60*24)):0;
+  const currentEarnings=plan?Math.min(daysPassed*plan.daily,plan.total):0;
+
+  const sidebarItems=[
+    {id:'overview',icon:'📊',label:'Overview'},
+    {id:'deposit',icon:'💰',label:'Deposit'},
+    {id:'withdraw',icon:'💸',label:'Withdraw'},
+    {id:'transactions',icon:'📋',label:'Transactions'},
+    {id:'referral',icon:'👥',label:'Referral'},
+    {id:'kyc',icon:'🪪',label:'KYC Verification'},
+    {id:'announcements',icon:'📢',label:'Announcements'},
+  ];
+
+  const renderContent=()=>{
+    switch(activeTab){
+      case 'overview': return e(DashOverview,{currentUser,plan,daysPassed,currentEarnings,userDeposits,userWithdrawals,setActiveTab});
+      case 'deposit': return e(DepositPanel,{currentUser,setActiveTab});
+      case 'withdraw': return e(WithdrawPanel,{currentUser});
+      case 'transactions': return e(TransactionsPanel,{currentUser,userDeposits,userWithdrawals});
+      case 'referral': return e(ReferralPanel,{currentUser});
+      case 'kyc': return e(KYCPanel,null);
+      case 'announcements': return e(AnnouncementsPanel,null);
+      default: return null;
+    }
+  };
+
+  return e('div',{className:'dash-layout'},
+    // Sidebar
+    e('div',{className:`sidebar${sidebarOpen?' open':''}`},
+      e('div',{className:'sidebar-section'},
+        e('div',{className:'sidebar-label'},'Main Menu'),
+        ...sidebarItems.map(it=>e('button',{
+          key:it.id,className:`sidebar-link${activeTab===it.id?' active':''}`,
+          onClick:()=>{setActiveTab(it.id);setSidebarOpen(false)}
+        },e('span',{className:'sidebar-icon'},it.icon),it.label))
+      ),
+      e('div',{style:{padding:'1rem 1.5rem',borderTop:'1px solid var(--border)',marginTop:'auto'}},
+        e('div',{style:{background:'var(--neonFaint)',border:'1px solid rgba(0,212,255,0.2)',borderRadius:'var(--radius2)',padding:'1rem',textAlign:'center'}},
+          e('div',{style:{fontSize:'.75rem',color:'var(--text3)',marginBottom:'.25rem'}},'BALANCE'),
+          e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.4rem',fontWeight:700,color:'var(--neon)'}},`$${currentUser.balance.toLocaleString()}`),
+          e('button',{className:'btn btn-primary btn-sm',style:{width:'100%',marginTop:'.75rem'},onClick:()=>setActiveTab('deposit')},'+ Deposit')
+        )
+      )
+    ),
+    // Main
+    e('div',{className:'dash-main'},
+      e('div',{className:'dash-header',style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:'1rem'}},
+        e('div',null,
+          e('h1',{className:'dash-title'},sidebarItems.find(s=>s.id===activeTab)?.icon+' '+sidebarItems.find(s=>s.id===activeTab)?.label),
+          e('p',{className:'dash-sub'},`Welcome back, ${currentUser.name}`)
+        ),
+        e('div',{style:{display:'flex',gap:'.75rem',alignItems:'center'}},
+          !currentUser.verified&&e('div',{className:'badge badge-amber'},'⚠ Email Unverified'),
+          currentUser.activePlan&&e('div',{className:'badge badge-green'},'🤖 '+currentUser.activePlan+' Active'),
+          e('button',{className:'mobile-menu-btn',onClick:()=>setSidebarOpen(!sidebarOpen)},'☰'),
+        )
+      ),
+      renderContent()
+    )
+  );
+}
+
+// ── Overview ──
+function DashOverview({currentUser,plan,daysPassed,currentEarnings,userDeposits,userWithdrawals,setActiveTab}){
+  const [liveBalance,setLiveBalance]=useState(currentUser.balance);
+  useEffect(()=>{
+    if(!plan)return;
+    const t=setInterval(()=>setLiveBalance(p=>p+plan.daily/86400*0.5),500);
+    return()=>clearInterval(t);
+  },[plan]);
+
+  return e('div',null,
+    e('div',{className:'stat-grid'},
+      e('div',{className:'dash-stat'},
+        e('div',{className:'dash-stat-icon'},'💰'),
+        e('div',{className:'dash-stat-val'},`$${liveBalance.toFixed(2)}`),
+        e('div',{className:'dash-stat-lbl'},'Account Balance'),
+        plan&&e('div',{className:'dash-stat-change up'},'▲ Live Earning')
+      ),
+      e('div',{className:'dash-stat'},
+        e('div',{className:'dash-stat-icon'},'📈'),
+        e('div',{className:'dash-stat-val green',style:{color:'var(--neon2)'}},`$${currentEarnings.toLocaleString()}`),
+        e('div',{className:'dash-stat-lbl'},'Total Earned'),
+        e('div',{className:'dash-stat-change up'},'▲ $'+( plan?plan.daily:0)+'/day')
+      ),
+      e('div',{className:'dash-stat'},
+        e('div',{className:'dash-stat-icon'},'🤖'),
+        e('div',{className:'dash-stat-val amber',style:{color:'var(--amber)'}},currentUser.activePlan||'None'),
+        e('div',{className:'dash-stat-lbl'},'Active Bot'),
+        plan&&e('div',{className:'dash-stat-change up'},`Day ${daysPassed}/${plan.days}`)
+      ),
+      e('div',{className:'dash-stat'},
+        e('div',{className:'dash-stat-icon'},'👥'),
+        e('div',{className:'dash-stat-val'},`$${currentUser.referralEarnings}`),
+        e('div',{className:'dash-stat-lbl'},'Referral Earnings'),
+        e('div',{className:'dash-stat-change up'},'▲ Active')
+      ),
+    ),
+
+    e('div',{style:{display:'grid',gridTemplateColumns:'2fr 1fr',gap:'1.5rem',marginBottom:'1.5rem'}},
+      e('div',{className:'card'},
+        e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'1.25rem'}},
+          e('h3',{style:{fontWeight:600,fontSize:'.95rem'}},'Earnings Overview'),
+          e('div',{className:'badge badge-green'},'Live')
+        ),
+        e(EarningsChart,null)
+      ),
+      e('div',{className:'card'},
+        e('div',{style:{marginBottom:'1.25rem'}},
+          e('h3',{style:{fontWeight:600,fontSize:'.95rem',marginBottom:'.75rem'}},'Bot Progress'),
+          plan?e('div',null,
+            e('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'.8rem',color:'var(--text2)',marginBottom:'.5rem'}},
+              e('span',null,`Day ${daysPassed}`),
+              e('span',null,`${plan.days} Days`)
+            ),
+            e('div',{className:'progress'},
+              e('div',{className:'progress-bar',style:{width:`${Math.min((daysPassed/plan.days)*100,100)}%`}})
+            ),
+            e('div',{style:{textAlign:'center',marginTop:'1.25rem'}},
+              e('div',{style:{fontSize:'.75rem',color:'var(--text3)',marginBottom:'.5rem'}},'Time Remaining'),
+              e(Countdown,{startDate:currentUser.planStart,days:plan.days})
+            ),
+            e('div',{style:{marginTop:'1.25rem',background:'var(--surface2)',borderRadius:'var(--radius2)',padding:'.75rem',textAlign:'center'}},
+              e('div',{style:{fontSize:'.75rem',color:'var(--text3)'}},'Projected Total Profit'),
+              e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.4rem',fontWeight:700,color:'var(--neon2)'}},`$${plan.total.toLocaleString()}`),
+            )
+          ):e('div',{style:{textAlign:'center',padding:'2rem'}},
+            e('div',{style:{fontSize:'3rem',marginBottom:'1rem'}},'🤖'),
+            e('div',{style:{color:'var(--text2)',fontSize:'.875rem',marginBottom:'1rem'}},'No active bot plan'),
+            e('button',{className:'btn btn-primary',onClick:()=>setActiveTab('deposit')},'Activate a Bot')
+          )
+        )
+      )
+    ),
+
+    e('div',{className:'card'},
+      e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'1.25rem'}},
+        e('h3',{style:{fontWeight:600}},'Recent Activity'),
+        e('button',{className:'btn btn-ghost btn-sm',onClick:()=>setActiveTab('transactions')},'View All')
+      ),
+      e('div',{className:'table-wrap'},
+        e('table',{className:'table'},
+          e('thead',null,e('tr',null,...['Date','Type','Amount','Status','Method'].map(h=>e('th',{key:h},h)))),
+          e('tbody',null,
+            ...[...userDeposits.slice(-3).map(d=>({date:d.date,type:'Deposit',amount:`+$${d.amount}`,status:d.status,method:d.method})),
+                ...userWithdrawals.slice(-2).map(w=>({date:w.date,type:'Withdrawal',amount:`-$${w.amount}`,status:w.status,method:w.method}))
+               ].sort((a,b)=>b.date.localeCompare(a.date))
+              .slice(0,5)
+              .map((tx,i)=>e('tr',{key:i},
+                e('td',null,tx.date),
+                e('td',null,e('span',{style:{color:tx.type==='Deposit'?'var(--neon2)':'var(--amber)'}},tx.type)),
+                e('td',{style:{fontFamily:'var(--fontMono)',fontWeight:600}},tx.amount),
+                e('td',null,e('span',{className:`badge ${tx.status==='approved'?'badge-green':tx.status==='pending'?'badge-amber':'badge-red'}`},tx.status)),
+                e('td',null,tx.method),
+              ))
+          )
+        )
+      )
+    )
+  );
+}
+
+// ── Deposit Panel ──
+function DepositPanel({currentUser,setActiveTab}){
+  const [step,setStep]=useState(1);
+  const [selectedPlan,setSelectedPlan]=useState(null);
+  const [method,setMethod]=useState('Bitcoin');
+  const [proof,setProof]=useState('');
+  const [submitting,setSubmitting]=useState(false);
+  const cryptoAddrs={Bitcoin:'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+    'USDT TRC20':'TXjk6qm2gBxBkj4JJ1K7Fg8YP6hpvHiXUJ',
+    Ethereum:'0x742d35Cc6634C0532925a3b8D4C9C4eCb3a7e5f2',
+    'M-Pesa':'Till: 123456'};
+
+  if(step===1)return e('div',null,
+    e('div',{className:'alert alert-info',style:{marginBottom:'1.5rem'}},
+      e('span',null,'ℹ️'),
+      e('div',null,'Select a bot plan to invest in. Earnings start after admin approves your deposit (1-2 hours).')
+    ),
+    e('div',{className:'plans-grid'},
+      ...PLANS.map(p=>e('div',{key:p.id,
+        className:`plan-card${selectedPlan===p.id?' featured':''}`,
+        style:{cursor:'pointer',outline:selectedPlan===p.id?'2px solid var(--neon)':'none'},
+        onClick:()=>setSelectedPlan(p.id)
+      },
+        e('div',{className:'plan-name'},p.icon+' '+p.name),
+        e('div',{className:'plan-price'},e('sup',null,'$'),p.invest),
+        e('div',{className:'plan-daily'},`+$${p.daily}/day`),
+        e('div',{style:{fontSize:'.85rem',color:'var(--text2)'}},`Total: $${p.total.toLocaleString()} in ${p.days} days`),
+      ))
+    ),
+    e('div',{style:{marginTop:'1.5rem',display:'flex',justifyContent:'flex-end'}},
+      e('button',{className:'btn btn-primary',disabled:!selectedPlan,onClick:()=>setStep(2)},'Continue →')
+    )
+  );
+
+  if(step===2)return e('div',null,
+    e('div',{className:'card',style:{marginBottom:'1.5rem'}},
+      e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'1.25rem'}},
+        e('h3',{style:{fontWeight:600}},'Selected Plan: '+selectedPlan),
+        e('button',{className:'btn btn-ghost btn-sm',onClick:()=>setStep(1)},'Change'),
+      ),
+      e('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'1rem',textAlign:'center'}},
+        ...[[`$${PLANS.find(p=>p.id===selectedPlan).invest}`,'Investment'],[`$${PLANS.find(p=>p.id===selectedPlan).daily}/day`,'Daily Return'],[`$${PLANS.find(p=>p.id===selectedPlan).total}`,'Total Profit']].map(([v,l])=>
+          e('div',{key:l,style:{background:'var(--surface2)',borderRadius:'var(--radius2)',padding:'1rem'}},
+            e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.2rem',color:'var(--neon)',fontWeight:700}},v),
+            e('div',{style:{fontSize:'.75rem',color:'var(--text3)'}},l)
+          )
+        )
+      )
+    ),
+    e('div',{className:'card',style:{marginBottom:'1.5rem'}},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.25rem'}},'Payment Method'),
+      e('div',{style:{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:'.75rem',marginBottom:'1.5rem'}},
+        ...Object.keys(cryptoAddrs).map(m=>e('div',{key:m,
+          style:{
+            padding:'.875rem',border:`1px solid ${method===m?'var(--neon)':'var(--border2)'}`,
+            borderRadius:'var(--radius2)',cursor:'pointer',textAlign:'center',
+            background:method===m?'var(--neonFaint)':'var(--bg3)',
+            fontSize:'.85rem',fontWeight:500,
+            transition:'all .2s'
+          },
+          onClick:()=>setMethod(m)
+        },
+          {Bitcoin:'₿ Bitcoin','USDT TRC20':'💲 USDT TRC20',Ethereum:'Ξ Ethereum','M-Pesa':'📱 M-Pesa'}[m]+' '+m.split(' ')[0]
+        ))
+      ),
+      e('div',{style:{background:'var(--bg3)',border:'1px solid var(--border2)',borderRadius:'var(--radius2)',padding:'1.25rem',marginBottom:'1rem'}},
+        e('div',{style:{fontSize:'.75rem',color:'var(--text3)',marginBottom:'.5rem',textTransform:'uppercase',letterSpacing:'.5px'}},'Payment Address'),
+        e('div',{style:{fontFamily:'var(--fontMono)',fontSize:'.85rem',color:'var(--neon)',wordBreak:'break-all'}},cryptoAddrs[method]),
+        e('button',{className:'btn btn-ghost btn-sm',style:{marginTop:'.75rem'},onClick:()=>{navigator.clipboard?.writeText(cryptoAddrs[method]);notify('Copied!','Address copied to clipboard','success')}},'📋 Copy Address')
+      ),
+      e('div',{style:{background:'var(--surface2)',borderRadius:'var(--radius2)',padding:'1rem',marginBottom:'1rem'}},
+        e('div',{style:{fontWeight:600,marginBottom:'.5rem',fontSize:'.875rem'}},'Amount to Send'),
+        e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.5rem',color:'var(--amber)',fontWeight:700}},
+          `$${PLANS.find(p=>p.id===selectedPlan).invest}.00`
+        ),
+      ),
+      e('div',{className:'upload-area',onClick:()=>{setProof('proof_uploaded_'+Date.now());notify('File Selected','Payment proof ready to submit','success')}},
+        e('div',{className:'upload-icon'},'📁'),
+        proof?e('div',{style:{color:'var(--neon2)',fontWeight:600}},'✅ Proof Ready to Submit'):e('div',null,
+          e('div',{style:{fontWeight:600,marginBottom:'.5rem'}},'Upload Payment Proof'),
+          e('div',{style:{fontSize:'.8rem',color:'var(--text3)'}},'Click to select screenshot or receipt')
+        )
+      )
+    ),
+    e('div',{style:{display:'flex',gap:'1rem',justifyContent:'flex-end'}},
+      e('button',{className:'btn btn-ghost',onClick:()=>setStep(1)},'← Back'),
+      e('button',{className:'btn btn-green',disabled:!proof||submitting,onClick:()=>{
+        setSubmitting(true);
+        setTimeout(()=>{
+          const dep={id:'d'+Date.now(),userId:currentUser.id,plan:selectedPlan,
+            amount:PLANS.find(p=>p.id===selectedPlan).invest,method,status:'pending',
+            date:new Date().toISOString().split('T')[0],proof};
+          DB.deposits.push(dep);
+          currentUser.activePlan=selectedPlan;
+          currentUser.planStart=new Date().toISOString().split('T')[0];
+          currentUser.totalDeposited+=dep.amount;
+          notify('Deposit Submitted!','Admin will approve within 1-2 hours and your bot will start earning.','success');
+          setStep(3);setSubmitting(false);
+        },1500);
+      }},submitting?'Submitting...':'Submit Deposit ✓')
+    )
+  );
+
+  if(step===3)return e('div',{style:{textAlign:'center',padding:'3rem'}},
+    e('div',{style:{fontSize:'4rem',marginBottom:'1.5rem'}},'🎉'),
+    e('h2',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.8rem',fontWeight:700,marginBottom:'1rem',color:'var(--neon2)'}},'Deposit Submitted!'),
+    e('p',{style:{color:'var(--text2)',marginBottom:'2rem',lineHeight:1.6}},
+      'Your deposit is under review. Our admin team will approve it within 1-2 hours. Once approved, your bot will start generating daily earnings automatically.'
+    ),
+    e('div',{className:'card',style:{marginBottom:'2rem',maxWidth:'400px',margin:'0 auto 2rem'}},
+      e('div',{style:{display:'flex',flexDirection:'column',gap:'.75rem'}},
+        [{l:'Plan',v:selectedPlan},{l:'Amount',v:`$${PLANS.find(p=>p.id===selectedPlan).invest}`},{l:'Method',v:method},{l:'Status',v:'Pending Review'}].map(({l,v})=>
+          e('div',{key:l,style:{display:'flex',justifyContent:'space-between'}},
+            e('span',{style:{color:'var(--text3)',fontSize:'.875rem'}},l),
+            e('span',{style:{fontWeight:600,fontSize:'.875rem'}},v)
+          )
+        )
+      )
+    ),
+    e('button',{className:'btn btn-primary',onClick:()=>setActiveTab('overview')},'Go to Dashboard')
+  );
+}
+
+// ── Withdraw Panel ──
+function WithdrawPanel({currentUser}){
+  const [form,setForm]=useState({amount:'',method:'Bitcoin',address:''});
+  const [submitted,setSubmitted]=useState(false);
+  const MIN_WITHDRAW=50;
+  const submit=()=>{
+    if(!form.amount||!form.address){notify('Error','Please fill all fields','error');return;}
+    if(+form.amount<MIN_WITHDRAW){notify('Error',`Minimum withdrawal is $${MIN_WITHDRAW}`,'error');return;}
+    if(+form.amount>currentUser.balance){notify('Error','Insufficient balance','error');return;}
+    const wd={id:'w'+Date.now(),userId:currentUser.id,amount:+form.amount,method:form.method,address:form.address,status:'pending',date:new Date().toISOString().split('T')[0]};
+    DB.withdrawals.push(wd);
+    currentUser.balance-=+form.amount;
+    notify('Withdrawal Requested!','Your request will be processed within 24-48 hours','success');
+    setSubmitted(true);
+  };
+  const userWithdrawals=DB.withdrawals.filter(w=>w.userId===currentUser.id);
+
+  return e('div',null,
+    submitted&&e('div',{className:'alert alert-success',style:{marginBottom:'1.5rem'}},e('span',null,'✅'),'Withdrawal request submitted! Processing within 24-48 hours.'),
+    e('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'1.5rem',marginBottom:'1.5rem'}},
+      e('div',{className:'card'},
+        e('div',{style:{textAlign:'center',padding:'1rem'}},
+          e('div',{style:{fontSize:'2.5rem',marginBottom:'.5rem'}},'💰'),
+          e('div',{style:{fontSize:'.8rem',color:'var(--text3)',marginBottom:'.25rem'}},'AVAILABLE BALANCE'),
+          e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'2rem',fontWeight:700,color:'var(--neon)'}},`$${currentUser.balance.toLocaleString()}`),
+        )
+      ),
+      e('div',{className:'card'},
+        e('div',{style:{textAlign:'center',padding:'1rem'}},
+          e('div',{style:{fontSize:'2.5rem',marginBottom:'.5rem'}},'⚡'),
+          e('div',{style:{fontSize:'.8rem',color:'var(--text3)',marginBottom:'.25rem'}},'MIN WITHDRAWAL'),
+          e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'2rem',fontWeight:700,color:'var(--amber)'}},`$${MIN_WITHDRAW}`),
+        )
+      )
+    ),
+    e('div',{className:'card',style:{marginBottom:'1.5rem'}},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.5rem'}},'Request Withdrawal'),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Amount (USD)'),
+        e('input',{className:'form-input',type:'number',placeholder:`Min $${MIN_WITHDRAW}`,value:form.amount,onChange:ev=>setForm({...form,amount:ev.target.value})})
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Withdrawal Method'),
+        e('select',{className:'form-select form-input',value:form.method,onChange:ev=>setForm({...form,method:ev.target.value})},
+          ...['Bitcoin','USDT TRC20','Ethereum','M-Pesa'].map(m=>e('option',{key:m,value:m},m))
+        )
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},form.method==='M-Pesa'?'M-Pesa Phone Number':'Wallet Address'),
+        e('input',{className:'form-input',placeholder:form.method==='M-Pesa'?'+254 7XX XXX XXX':'Enter your wallet address',value:form.address,onChange:ev=>setForm({...form,address:ev.target.value})})
+      ),
+      e('button',{className:'btn btn-green',onClick:submit},'Request Withdrawal')
+    ),
+    e('div',{className:'card'},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.25rem'}},'Withdrawal History'),
+      e('div',{className:'table-wrap'},
+        e('table',{className:'table'},
+          e('thead',null,e('tr',null,...['Date','Amount','Method','Address','Status'].map(h=>e('th',{key:h},h)))),
+          e('tbody',null,
+            ...userWithdrawals.map(w=>e('tr',{key:w.id},
+              e('td',null,w.date),
+              e('td',{style:{fontFamily:'var(--fontMono)',color:'var(--amber)',fontWeight:600}},`-$${w.amount}`),
+              e('td',null,w.method),
+              e('td',{style:{fontFamily:'var(--fontMono)',fontSize:'.8rem'}},w.address.slice(0,12)+'...'),
+              e('td',null,e('span',{className:`badge ${w.status==='approved'?'badge-green':w.status==='pending'?'badge-amber':'badge-red'}`},w.status)),
+            ))
+          )
+        )
+      )
+    )
+  );
+}
+
+// ── Transactions Panel ──
+function TransactionsPanel({currentUser,userDeposits,userWithdrawals}){
+  const [tab,setTab]=useState('all');
+  const all=[
+    ...userDeposits.map(d=>({...d,type:'Deposit',amount:d.amount})),
+    ...userWithdrawals.map(w=>({...w,type:'Withdrawal',amount:-w.amount}))
+  ].sort((a,b)=>b.date.localeCompare(a.date));
+  const filtered=tab==='all'?all:all.filter(t=>t.type.toLowerCase()===tab);
+  return e('div',null,
+    e('div',{className:'tabs'},
+      ...['all','deposit','withdrawal'].map(t=>e('button',{key:t,className:`tab${tab===t?' active':''}`,onClick:()=>setTab(t)},t.charAt(0).toUpperCase()+t.slice(1)+'s'))
+    ),
+    e('div',{className:'table-wrap'},
+      e('table',{className:'table'},
+        e('thead',null,e('tr',null,...['Date','Type','Plan','Amount','Method','Status'].map(h=>e('th',{key:h},h)))),
+        e('tbody',null,
+          filtered.length===0?e('tr',null,e('td',{colSpan:6,style:{textAlign:'center',color:'var(--text3)',padding:'2rem'}},'No transactions yet')):
+          filtered.map((tx,i)=>e('tr',{key:i},
+            e('td',null,tx.date),
+            e('td',null,e('span',{style:{color:tx.type==='Deposit'?'var(--neon2)':'var(--amber)'}},tx.type)),
+            e('td',null,tx.plan||'—'),
+            e('td',{style:{fontFamily:'var(--fontMono)',fontWeight:600,color:tx.amount>0?'var(--neon2)':'var(--red)'}},
+              (tx.amount>0?'+':'')+`$${Math.abs(tx.amount)}`
+            ),
+            e('td',null,tx.method),
+            e('td',null,e('span',{className:`badge ${tx.status==='approved'?'badge-green':tx.status==='pending'?'badge-amber':'badge-red'}`},tx.status)),
+          ))
+        )
+      )
+    )
+  );
+}
+
+// ── Referral Panel ──
+function ReferralPanel({currentUser}){
+  const refLink=`https://quantumtradebots.com/ref/${currentUser.referralCode}`;
+  const refs=DB.referrals.filter(r=>r.referrerId===currentUser.id);
+  return e('div',null,
+    e('div',{className:'card',style:{marginBottom:'1.5rem',textAlign:'center'}},
+      e('div',{style:{fontSize:'3rem',marginBottom:'1rem'}},'🔗'),
+      e('h3',{style:{fontWeight:700,fontSize:'1.1rem',marginBottom:'.5rem'}},'Your Referral Link'),
+      e('p',{style:{color:'var(--text2)',fontSize:'.875rem',marginBottom:'1.5rem'}},'Share this link and earn 10% commission on every investment made by your referrals'),
+      e('div',{className:'ref-link-box'},
+        e('span',null,refLink),
+        e('button',{className:'btn btn-primary btn-sm',style:{flexShrink:0},onClick:()=>{navigator.clipboard?.writeText(refLink);notify('Copied!','Referral link copied!','success')}},'Copy')
+      ),
+      e('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'1rem',marginTop:'1.5rem'}},
+        [{v:refs.length,l:'Total Referrals',c:'var(--neon)'},{v:'10%',l:'Commission Rate',c:'var(--neon2)'},{v:`$${currentUser.referralEarnings}`,l:'Total Earned',c:'var(--amber)'}]
+        .map(({v,l,c})=>e('div',{key:l,style:{background:'var(--surface2)',borderRadius:'var(--radius2)',padding:'1rem'}},
+          e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:'1.5rem',fontWeight:700,color:c}},v),
+          e('div',{style:{fontSize:'.75rem',color:'var(--text3)'}},l)
+        ))
+      )
+    ),
+    e('div',{className:'card'},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.25rem'}},'Referral Activity'),
+      refs.length===0?e('div',{style:{textAlign:'center',padding:'2rem',color:'var(--text3)'}},
+        e('div',{style:{fontSize:'2rem',marginBottom:'.5rem'}},'👥'),
+        e('div',null,'No referrals yet. Share your link to start earning!')
+      ):
+      e('div',{className:'table-wrap'},
+        e('table',{className:'table'},
+          e('thead',null,e('tr',null,...['Date','User','Commission','Status'].map(h=>e('th',{key:h},h)))),
+          e('tbody',null,
+            ...refs.map((r,i)=>e('tr',{key:i},
+              e('td',null,r.date),
+              e('td',null,'User ***'+r.newUserId.slice(-3)),
+              e('td',{style:{color:'var(--neon2)',fontWeight:600}},`+$${r.amount}`),
+              e('td',null,e('span',{className:'badge badge-green'},'Paid'))
+            ))
+          )
+        )
+      )
+    )
+  );
+}
+
+// ── KYC Panel ──
+function KYCPanel(){
+  const [status,setStatus]=useState('unverified');
+  return e('div',null,
+    e('div',{className:`alert ${status==='unverified'?'alert-warn':status==='pending'?'alert-info':'alert-success'}`,style:{marginBottom:'1.5rem'}},
+      e('span',null,status==='unverified'?'⚠️':status==='pending'?'⏳':'✅'),
+      status==='unverified'?'KYC not completed. Verify your identity to unlock higher withdrawal limits.':
+      status==='pending'?'KYC documents submitted. Under review (1-3 business days).':
+      'KYC verified! You have full access to all platform features.'
+    ),
+    e('div',{className:'card'},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.5rem'}},'Identity Verification'),
+      ...[
+        {n:1,t:'Personal Information',d:'Submit your full name, date of birth, and address.'},
+        {n:2,t:'Government ID',d:'Upload a photo of your national ID, passport, or driver\'s license.'},
+        {n:3,t:'Selfie Verification',d:'Take a selfie holding your ID for liveness verification.'},
+        {n:4,t:'Address Proof',d:'Upload a utility bill or bank statement (not older than 3 months).'},
+      ].map(s=>e('div',{key:s.n,className:'kyc-step'},
+        e('div',{className:'kyc-num'},s.n),
+        e('div',null,
+          e('div',{style:{fontWeight:600,marginBottom:'.25rem'}},s.t),
+          e('div',{style:{fontSize:'.875rem',color:'var(--text2)'}},s.d)
+        )
+      )),
+      status==='unverified'&&e('button',{className:'btn btn-primary',style:{marginTop:'1rem'},onClick:()=>{setStatus('pending');notify('KYC Submitted','Documents under review. We\'ll notify you within 1-3 business days.','success')}},'Submit KYC Documents')
+    )
+  );
+}
+
+// ── Announcements Panel ──
+function AnnouncementsPanel(){
+  return e('div',null,
+    ...DB.announcements.map(a=>e('div',{key:a.id,className:`card`,style:{marginBottom:'1rem',borderLeft:`3px solid ${a.type==='info'?'var(--neon)':'var(--amber)'}`}},
+      e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'.5rem'}},
+        e('h3',{style:{fontWeight:600}},a.title),
+        e('span',{style:{fontSize:'.75rem',color:'var(--text3)'}},a.date)
+      ),
+      e('p',{style:{color:'var(--text2)',fontSize:'.875rem',lineHeight:1.6}},a.msg)
+    ))
+  );
+}
+
+// ── ADMIN PANEL ──
+function AdminPanel({currentUser}){
+  const [tab,setTab]=useState('overview');
+  const tabs=[
+    {id:'overview',label:'Overview'},
+    {id:'users',label:'Users'},
+    {id:'deposits',label:'Deposits'},
+    {id:'withdrawals',label:'Withdrawals'},
+    {id:'announce',label:'Announcements'},
+  ];
+  const totalDeposits=DB.deposits.reduce((s,d)=>s+(d.status==='approved'?d.amount:0),0);
+  const pendingDeposits=DB.deposits.filter(d=>d.status==='pending').length;
+  const pendingWithdrawals=DB.withdrawals.filter(w=>w.status==='pending').length;
+  const totalUsers=DB.users.filter(u=>u.role!=='admin').length;
+
+  const renderContent=()=>{
+    switch(tab){
+      case 'overview': return e(AdminOverview,{totalDeposits,pendingDeposits,pendingWithdrawals,totalUsers});
+      case 'users': return e(AdminUsers,null);
+      case 'deposits': return e(AdminDeposits,null);
+      case 'withdrawals': return e(AdminWithdrawals,null);
+      case 'announce': return e(AdminAnnouncements,null);
+    }
+  };
+
+  return e('div',{className:'dash-layout'},
+    e('div',{className:'sidebar'},
+      e('div',{style:{padding:'1.5rem',borderBottom:'1px solid var(--border)',marginBottom:'.5rem'}},
+        e('div',{style:{fontFamily:'var(--fontDisplay)',fontSize:.85+'rem',color:'var(--neon)',fontWeight:700}},
+          '🛡️ ADMIN PANEL'
+        ),
+        e('div',{style:{fontSize:'.75rem',color:'var(--text3)',marginTop:'.25rem'}},'Quantum Trade Bots')
+      ),
+      ...tabs.map(t=>e('button',{key:t.id,
+        className:`sidebar-link${tab===t.id?' active':''}`,
+        onClick:()=>setTab(t.id)
+      },
+        {overview:'📊',users:'👥',deposits:'💰',withdrawals:'💸',announce:'📢'}[t.id],
+        ' ',t.label,
+        (t.id==='deposits'&&pendingDeposits)?e('span',{style:{marginLeft:'auto',background:'var(--red)',color:'#fff',borderRadius:'10px',padding:'2px 7px',fontSize:'.7rem',fontWeight:700}},pendingDeposits):null,
+        (t.id==='withdrawals'&&pendingWithdrawals)?e('span',{style:{marginLeft:'auto',background:'var(--amber)',color:'#000',borderRadius:'10px',padding:'2px 7px',fontSize:'.7rem',fontWeight:700}},pendingWithdrawals):null,
+      ))
+    ),
+    e('div',{className:'dash-main'},
+      e('div',{className:'dash-header'},
+        e('h1',{className:'dash-title'},'Admin Panel'),
+        e('p',{className:'dash-sub'},'Platform Management Dashboard')
+      ),
+      renderContent()
+    )
+  );
+}
+
+function AdminOverview({totalDeposits,pendingDeposits,pendingWithdrawals,totalUsers}){
+  const [revCanvas,setRevCanvas]=useState(null);
+  useEffect(()=>{
+    if(!revCanvas)return;
+    const chart=new Chart(revCanvas,{
+      type:'bar',
+      data:{
+        labels:['Jan','Feb','Mar','Apr','May'],
+        datasets:[{
+          label:'Revenue',data:[8400,12600,9800,15200,totalDeposits],
+          backgroundColor:'rgba(0,212,255,0.3)',borderColor:'#00d4ff',borderWidth:2,borderRadius:4,
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',font:{size:10}}},
+          y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',font:{size:10},callback:v=>'$'+v.toLocaleString()}}
+        }
+      }
+    });
+    return()=>chart.destroy();
+  },[revCanvas]);
+
+  return e('div',null,
+    e('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'1rem',marginBottom:'1.5rem'}},
+      [{l:'Total Deposits',v:`$${totalDeposits.toLocaleString()}`,cl:'',icon:'💰'},
+       {l:'Active Users',v:totalUsers,cl:'green',icon:'👥'},
+       {l:'Pending Deposits',v:pendingDeposits,cl:'amber',icon:'⏳'},
+       {l:'Pending Withdrawals',v:pendingWithdrawals,cl:'red',icon:'💸'}
+      ].map(({l,v,cl,icon})=>e('div',{key:l,className:`admin-metric ${cl}`},
+        e('div',{className:'admin-metric-lbl'},icon+' '+l),
+        e('div',{className:'admin-metric-val'},v)
+      ))
+    ),
+    e('div',{className:'card'},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.25rem'}},'Monthly Revenue'),
+      e('div',{style:{position:'relative',height:'260px'}},
+        e('canvas',{ref:setRevCanvas,role:'img','aria-label':'Monthly revenue bar chart'},'Revenue data')
+      )
+    )
+  );
+}
+
+function AdminUsers(){
+  const [users,setUsers]=useState(DB.users.filter(u=>u.role!=='admin'));
+  const toggle=(id)=>{
+    setUsers(prev=>prev.map(u=>u.id===id?{...u,status:u.status==='active'?'suspended':'active'}:u));
+    const u=DB.users.find(u=>u.id===id);
+    if(u){u.status=u.status==='active'?'suspended':'active';notify('User Updated','Account status changed','success');}
+  };
+  return e('div',{className:'table-wrap'},
+    e('table',{className:'table'},
+      e('thead',null,e('tr',null,...['Name','Email','Balance','Plan','Status','Joined','Actions'].map(h=>e('th',{key:h},h)))),
+      e('tbody',null,
+        ...users.map(u=>e('tr',{key:u.id},
+          e('td',{style:{fontWeight:600}},u.name),
+          e('td',{style:{fontFamily:'var(--fontMono)',fontSize:'.8rem'}},u.email),
+          e('td',{style:{color:'var(--neon)',fontFamily:'var(--fontMono)'}},`$${u.balance.toLocaleString()}`),
+          e('td',null,u.activePlan?e('span',{className:'badge badge-green'},u.activePlan):e('span',{style:{color:'var(--text3)'}},'None')),
+          e('td',null,e('span',{className:`badge ${u.status==='active'?'badge-green':'badge-red'}`},u.status)),
+          e('td',{style:{fontSize:'.8rem',color:'var(--text3)'}},u.createdAt),
+          e('td',null,e('button',{className:`btn btn-sm ${u.status==='active'?'btn-danger':'btn-green'}`,onClick:()=>toggle(u.id)},
+            u.status==='active'?'Suspend':'Activate'
+          ))
+        ))
+      )
+    )
+  );
+}
+
+function AdminDeposits(){
+  const [deps,setDeps]=useState([...DB.deposits]);
+  const approve=(id)=>{
+    const dep=DB.deposits.find(d=>d.id===id);
+    if(!dep)return;
+    dep.status='approved';
+    const user=DB.users.find(u=>u.id===dep.userId);
+    if(user){user.totalDeposited+=dep.amount;user.balance+=0;}
+    setDeps([...DB.deposits]);
+    notify('Deposit Approved!',`$${dep.amount} deposit approved for user`,'success');
+  };
+  const reject=(id)=>{
+    const dep=DB.deposits.find(d=>d.id===id);
+    if(dep)dep.status='rejected';
+    setDeps([...DB.deposits]);
+    notify('Deposit Rejected','Deposit has been rejected','error');
+  };
+  return e('div',null,
+    e('div',{className:'alert alert-info',style:{marginBottom:'1rem'}},e('span',null,'ℹ️'),'Pending deposits require your approval before bot earnings begin.'),
+    e('div',{className:'table-wrap'},
+      e('table',{className:'table'},
+        e('thead',null,e('tr',null,...['Date','User','Plan','Amount','Method','Status','Actions'].map(h=>e('th',{key:h},h)))),
+        e('tbody',null,
+          ...deps.sort((a,b)=>a.status==='pending'?-1:1).map(d=>{
+            const user=DB.users.find(u=>u.id===d.userId);
+            return e('tr',{key:d.id},
+              e('td',null,d.date),
+              e('td',null,user?.name||d.userId),
+              e('td',null,e('span',{className:'badge badge-blue'},d.plan)),
+              e('td',{style:{fontFamily:'var(--fontMono)',fontWeight:600,color:'var(--neon2)'}},`$${d.amount}`),
+              e('td',null,d.method),
+              e('td',null,e('span',{className:`badge ${d.status==='approved'?'badge-green':d.status==='pending'?'badge-amber':'badge-red'}`},d.status)),
+              e('td',null,d.status==='pending'&&e('div',{style:{display:'flex',gap:'.5rem'}},
+                e('button',{className:'btn btn-green btn-sm',onClick:()=>approve(d.id)},'✓ Approve'),
+                e('button',{className:'btn btn-danger btn-sm',onClick:()=>reject(d.id)},'✗ Reject'),
+              ))
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+function AdminWithdrawals(){
+  const [wds,setWds]=useState([...DB.withdrawals]);
+  const approve=(id)=>{
+    const wd=DB.withdrawals.find(w=>w.id===id);
+    if(wd){wd.status='approved';setWds([...DB.withdrawals]);notify('Withdrawal Approved!',`$${wd.amount} withdrawal approved`,'success');}
+  };
+  const reject=(id)=>{
+    const wd=DB.withdrawals.find(w=>w.id===id);
+    if(wd){
+      wd.status='rejected';
+      const user=DB.users.find(u=>u.id===wd.userId);
+      if(user)user.balance+=wd.amount;
+      setWds([...DB.withdrawals]);
+      notify('Withdrawal Rejected','Amount refunded to user balance','error');
+    }
+  };
+  return e('div',{className:'table-wrap'},
+    e('table',{className:'table'},
+      e('thead',null,e('tr',null,...['Date','User','Amount','Method','Address','Status','Actions'].map(h=>e('th',{key:h},h)))),
+      e('tbody',null,
+        ...wds.sort((a,b)=>a.status==='pending'?-1:1).map(w=>{
+          const user=DB.users.find(u=>u.id===w.userId);
+          return e('tr',{key:w.id},
+            e('td',null,w.date),
+            e('td',null,user?.name||w.userId),
+            e('td',{style:{fontFamily:'var(--fontMono)',color:'var(--amber)',fontWeight:600}},`$${w.amount}`),
+            e('td',null,w.method),
+            e('td',{style:{fontFamily:'var(--fontMono)',fontSize:'.75rem'}},w.address.slice(0,14)+'...'),
+            e('td',null,e('span',{className:`badge ${w.status==='approved'?'badge-green':w.status==='pending'?'badge-amber':'badge-red'}`},w.status)),
+            e('td',null,w.status==='pending'&&e('div',{style:{display:'flex',gap:'.5rem'}},
+              e('button',{className:'btn btn-green btn-sm',onClick:()=>approve(w.id)},'✓ Pay'),
+              e('button',{className:'btn btn-danger btn-sm',onClick:()=>reject(w.id)},'✗ Reject'),
+            ))
+          );
+        })
+      )
+    )
+  );
+}
+
+function AdminAnnouncements(){
+  const [form,setForm]=useState({title:'',msg:'',type:'info'});
+  const [announcements,setAnnouncements]=useState([...DB.announcements]);
+  const send=()=>{
+    if(!form.title||!form.msg){notify('Error','Fill in all fields','error');return;}
+    const a={id:'a'+Date.now(),...form,date:new Date().toISOString().split('T')[0]};
+    DB.announcements.unshift(a);
+    setAnnouncements([...DB.announcements]);
+    setForm({title:'',msg:'',type:'info'});
+    notify('Announcement Sent!','All users will see this notification','success');
+  };
+  return e('div',null,
+    e('div',{className:'card',style:{marginBottom:'1.5rem'}},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.5rem'}},'Send Announcement'),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Title'),
+        e('input',{className:'form-input',placeholder:'Announcement title',value:form.title,onChange:ev=>setForm({...form,title:ev.target.value})})
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Message'),
+        e('textarea',{className:'form-input',rows:4,placeholder:'Enter your message...',value:form.msg,onChange:ev=>setForm({...form,msg:ev.target.value})})
+      ),
+      e('div',{className:'form-group'},
+        e('label',{className:'form-label'},'Type'),
+        e('select',{className:'form-select form-input',value:form.type,onChange:ev=>setForm({...form,type:ev.target.value})},
+          e('option',{value:'info'},'Info'),e('option',{value:'warn'},'Warning'),e('option',{value:'success'},'Success')
+        )
+      ),
+      e('button',{className:'btn btn-primary',onClick:send},'📢 Send to All Users')
+    ),
+    e('div',{className:'card'},
+      e('h3',{style:{fontWeight:600,marginBottom:'1.25rem'}},'Past Announcements'),
+      ...announcements.map(a=>e('div',{key:a.id,style:{padding:'1rem',borderBottom:'1px solid var(--border)'}},
+        e('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:'.5rem'}},
+          e('span',{style:{fontWeight:600}},'📢 '+a.title),
+          e('span',{style:{fontSize:'.75rem',color:'var(--text3)'}},a.date)
+        ),
+        e('p',{style:{fontSize:'.875rem',color:'var(--text2)'}},a.msg)
+      ))
+    )
+  );
+}
+
+// ── Main App ──
+function App(){
+  const [page,setPage]=useState('home');
+  const [currentUser,setCurrentUser]=useState(null);
+  const [notifs,setNotifs]=useState([]);
+
+  const onLogin=(user)=>setCurrentUser(user);
+  const onLogout=()=>{setCurrentUser(null);setPage('home');notify('Logged out','You have been signed out','info')};
+
+  const renderPage=()=>{
+    switch(page){
+      case 'home': return e(HomePage,{setPage,currentUser});
+      case 'login': return e(LoginPage,{setPage,onLogin});
+      case 'register': return e(RegisterPage,{setPage,onLogin});
+      case 'dashboard': return currentUser?e(Dashboard,{currentUser,setPage}):e(LoginPage,{setPage,onLogin});
+      case 'deposit': return currentUser?e(Dashboard,{currentUser,setPage}):e(LoginPage,{setPage,onLogin});
+      case 'admin': return currentUser?.role==='admin'?e(AdminPanel,{currentUser}):e(LoginPage,{setPage,onLogin});
+      default: return e(HomePage,{setPage,currentUser});
+    }
+  };
+
+  return e('div',{className:'app'},
+    e(Nav,{page,setPage,currentUser,onLogout}),
+    e('div',{className:'page'},renderPage()),
+    e(Notification,{notifs,setNotifs})
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+</script>
+</body>
+</html>
